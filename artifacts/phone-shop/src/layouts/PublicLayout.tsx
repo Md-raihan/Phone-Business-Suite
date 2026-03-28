@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const navLinks = [
   { to: "/", label: "Home" },
   { to: "/products", label: "New Phones" },
-  { to: "/used-phones", label: "Refurbished" },
+  { to: "/used-phones", label: "Used & Imported" },
   { to: "/trade-in", label: "Trade-In" },
   { to: "/wholesale", label: "Wholesale" },
   { to: "/contact", label: "Contact" },
@@ -25,11 +25,11 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       <div className="bg-slate-900 text-slate-300 text-xs py-2 hidden md:block">
         <div className="container mx-auto px-4 flex justify-between items-center">
           <div className="flex items-center gap-6">
-            <span className="flex items-center gap-1.5"><Phone className="w-3 h-3" /> (555) 123-4567</span>
-            <span className="flex items-center gap-1.5"><Mail className="w-3 h-3" /> support@phonehub.com</span>
+            <span className="flex items-center gap-1.5"><Phone className="w-3 h-3" /> 01700-000000</span>
+            <span className="flex items-center gap-1.5"><Mail className="w-3 h-3" /> support@phonehub.com.bd</span>
           </div>
           <div className="flex items-center gap-1">
-            <MapPin className="w-3 h-3" /> 123 Tech Street, San Francisco, CA
+            <MapPin className="w-3 h-3" /> Bashundhara City, Panthapath, Dhaka
           </div>
         </div>
       </div>
@@ -161,9 +161,9 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
             <div>
               <h4 className="font-semibold text-white mb-4">Contact</h4>
               <ul className="space-y-3 text-sm">
-                <li className="flex items-start gap-2"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-primary" /> 123 Tech Street, San Francisco, CA 94105</li>
-                <li className="flex items-center gap-2"><Phone className="w-4 h-4 shrink-0 text-primary" /> (555) 123-4567</li>
-                <li className="flex items-center gap-2"><Mail className="w-4 h-4 shrink-0 text-primary" /> support@phonehub.com</li>
+                <li className="flex items-start gap-2"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-primary" /> Bashundhara City, Level 3, Panthapath, Dhaka 1205</li>
+                <li className="flex items-center gap-2"><Phone className="w-4 h-4 shrink-0 text-primary" /> 01700-000000</li>
+                <li className="flex items-center gap-2"><Mail className="w-4 h-4 shrink-0 text-primary" /> support@phonehub.com.bd</li>
               </ul>
             </div>
           </div>
