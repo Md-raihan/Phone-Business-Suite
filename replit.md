@@ -16,6 +16,43 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Artifacts
+
+### `artifacts/phone-shop` (`@workspace/phone-shop`)
+
+React + Vite frontend at `/`. Mobile phone business management platform with two main sections:
+
+**Public Website** (customer-facing storefront):
+- `/` — Home with hero, featured products, trade-in promo
+- `/products` — New phones with brand/search filters
+- `/products/:id` — Product detail page
+- `/used-phones` — Refurbished phones listing
+- `/used-phone/:id` — Used phone detail
+- `/trade-in` — 3-step trade-in quote form
+- `/wholesale` — Wholesale inquiry form
+- `/cart` — Shopping cart (Zustand persisted store)
+- `/checkout` — Checkout with shipping and payment
+- `/order-tracking` — Track order by order number
+- `/login` — Customer login/register
+- `/contact` — Contact form and business info
+
+**Admin Dashboard** (at `/admin`):
+- `/admin` — Dashboard with stats, revenue chart, brand pie, recent orders
+- `/admin/products` — Products CRUD table
+- `/admin/inventory` — Inventory stock level management
+- `/admin/used-phones` — Used/refurbished phone management
+- `/admin/inspection-reports` — Device inspection reports with check details
+- `/admin/purchases` — Purchase orders from suppliers
+- `/admin/orders` — Customer orders with status management
+- `/admin/customers` — Customer directory
+- `/admin/accounts` — User accounts and roles
+- `/admin/reports` — Analytics with Recharts (line, area, bar charts)
+- `/admin/settings` — Business and system settings
+
+**Tech stack**: React Router DOM, Zustand (cart), Recharts, Framer Motion, TanStack React Query + mock data hooks.
+
+**Layouts**: `PublicLayout` (top navbar + footer), `AdminLayout` (dark fixed sidebar + header).
+
 ## Structure
 
 ```text

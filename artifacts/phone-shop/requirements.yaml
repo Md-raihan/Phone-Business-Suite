@@ -1,0 +1,25 @@
+packages:
+  "react-router-dom": "Requested router for this specific app instead of wouter"
+  "recharts": "For admin dashboard analytics and sales charts"
+  "framer-motion": "For smooth page transitions and beautiful entry animations"
+  "zustand": "For lightweight global state management (shopping cart)"
+  "clsx": "Utility for conditionally joining classNames"
+  "tailwind-merge": "Utility to resolve Tailwind CSS class conflicts"
+  "date-fns": "For formatting order dates and admin timestamps"
+
+images:
+  - path: "artifacts/phone-shop/public/images/hero-phones.png"
+    description: "A sleek, modern composition of the latest smartphones (iPhone, Samsung Galaxy) floating dynamically on a clean, light studio background with soft realistic shadows. High-end product photography style."
+    aspect_ratio: "16:9"
+  - path: "artifacts/phone-shop/public/images/trade-in-promo.png"
+    description: "A pair of hands handing over an older smartphone, receiving a glowing new box. Vibrant abstract gradient background in deep blue and indigo. 3D illustration style, premium corporate look."
+    aspect_ratio: "16:9"
+  - path: "artifacts/phone-shop/public/images/auth-bg.png"
+    description: "Abstract geometric background with subtle glassmorphism layers and smooth gradients in deep slate and vibrant electric blue. Premium tech aesthetic."
+    aspect_ratio: "9:16"
+
+notes:
+  - Using react-router-dom as explicitly requested in the prompt.
+  - Using zustand for simple shopping cart state.
+  - Using recharts for admin dashboard charts.
+  - All data is mocked using TanStack query wrappers to simulate a real API experience.
