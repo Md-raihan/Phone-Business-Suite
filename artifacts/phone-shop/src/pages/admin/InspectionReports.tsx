@@ -1,126 +1,183 @@
+import { useState } from "react";
+import { useInspectionReports } from "@/hooks/use-mock-data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ClipboardList, CheckCircle, XCircle, Clock, Plus, Eye } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
+import { Search, ClipboardList, CheckCircle2, AlertCircle, Clock, Battery, ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const MOCK_REPORTS = [
-  {
-    id: "INS-001", device: "iPhone 13 Pro", serialNo: "F7TKG2XN00VH", inspector: "Mike Torres",
-    date: "2026-03-20", grade: "A", status: "Completed",
-    checks: { screen: true, battery: true, camera: true, speakers: true, charging: true, buttons: true }
-  },
-  {
-    id: "INS-002", device: "Samsung Galaxy S22", serialNo: "R3CR90WFPEM", inspector: "Sarah Lin",
-    date: "2026-03-21", grade: "B", status: "Completed",
-    checks: { screen: true, battery: true, camera: false, speakers: true, charging: true, buttons: true }
-  },
-  {
-    id: "INS-003", device: "iPhone 12", serialNo: "DMPXC3DXNK", inspector: "Mike Torres",
-    date: "2026-03-22", grade: "B", status: "Completed",
-    checks: { screen: true, battery: false, camera: true, speakers: true, charging: true, buttons: true }
-  },
-  {
-    id: "INS-004", device: "Google Pixel 7", serialNo: "NZ8HG33P001", inspector: "Pending",
-    date: "2026-03-27", grade: "—", status: "Pending",
-    checks: { screen: false, battery: false, camera: false, speakers: false, charging: false, buttons: false }
-  },
-];
-
-const gradeColors: Record<string, string> = {
-  A: "bg-emerald-100 text-emerald-800",
-  B: "bg-blue-100 text-blue-800",
-  C: "bg-amber-100 text-amber-800",
-  "—": "bg-slate-100 text-slate-500",
+const STATUS_COLORS: Record<string, string> = {
+  Completed: "bg-emerald-100 text-emerald-800 border-emerald-300",
+  "In Progress": "bg-blue-100 text-blue-800 border-blue-300",
+  Pending: "bg-amber-100 text-amber-800 border-amber-300",
 };
-
-const statusColors: Record<string, string> = {
-  Completed: "bg-green-100 text-green-800",
-  Pending: "bg-yellow-100 text-yellow-800",
-  "In Progress": "bg-blue-100 text-blue-800",
+const GRADE_COLORS: Record<string, string> = {
+  A: "bg-emerald-100 text-emerald-700 border-emerald-200",
+  B: "bg-blue-100 text-blue-700 border-blue-200",
+  C: "bg-amber-100 text-amber-700 border-amber-200",
 };
 
 export function AdminInspectionReports() {
+  const { data: reports, isLoading } = useInspectionReports();
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  const filtered = (reports ?? []).filter(r =>
+    (statusFilter === "all" || r.status === statusFilter) &&
+    (r.deviceName.toLowerCase().includes(search.toLowerCase()) ||
+     r.inspector.toLowerCase().includes(search.toLowerCase()) ||
+     r.id.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  const completed = reports?.filter(r => r.status === "Completed") ?? [];
+  const avgBattery = completed.length > 0 ? Math.round(completed.reduce((s, r) => s + r.batteryHealth, 0) / completed.length) : 0;
+  const avgPass = completed.length > 0 ? Math.round(completed.reduce((s, r) => s + r.passCount, 0) / completed.length) : 0;
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Inspection Reports</h1>
-          <p className="text-muted-foreground text-sm">Device inspection records and condition grading</p>
-        </div>
-        <Button className="gap-2 rounded-lg">
-          <Plus className="w-4 h-4" /> New Inspection
-        </Button>
+      <div>
+        <h1 className="text-2xl font-bold">Inspection Reports</h1>
+        <p className="text-muted-foreground text-sm">60-point device inspection results and grading</p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      {/* Summary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Total Inspected", value: MOCK_REPORTS.length, icon: ClipboardList, color: "text-blue-600 bg-blue-50" },
-          { label: "Passed", value: MOCK_REPORTS.filter(r => r.grade !== "—").length, icon: CheckCircle, color: "text-emerald-600 bg-emerald-50" },
-          { label: "Pending", value: MOCK_REPORTS.filter(r => r.status === "Pending").length, icon: Clock, color: "text-amber-600 bg-amber-50" },
-          { label: "Failed Checks", value: 2, icon: XCircle, color: "text-red-600 bg-red-50" },
-        ].map(stat => (
-          <Card key={stat.label} className="shadow-sm border-border/60">
+          { label: "Total Reports", value: reports?.length ?? 0, icon: ClipboardList, color: "text-blue-600 bg-blue-50" },
+          { label: "Completed", value: completed.length, icon: CheckCircle2, color: "text-emerald-600 bg-emerald-50" },
+          { label: "In Progress / Pending", value: (reports?.length ?? 0) - completed.length, icon: Clock, color: "text-amber-600 bg-amber-50" },
+          { label: "Avg Battery Health", value: avgBattery + "%", icon: Battery, color: "text-violet-600 bg-violet-50" },
+        ].map(s => (
+          <Card key={s.label} className="border-border/60 shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${stat.color}`}>
-                <stat.icon className="w-4.5 h-4.5" />
+              <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", s.color)}>
+                <s.icon className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground leading-tight">{stat.label}</p>
-                <p className="text-xl font-bold">{stat.value}</p>
+                <p className="text-xs text-muted-foreground">{s.label}</p>
+                <p className="text-2xl font-black">{s.value}</p>
               </div>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="space-y-4">
-        {MOCK_REPORTS.map(report => (
-          <Card key={report.id} className="shadow-sm border-border/60">
-            <CardContent className="p-6">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
-                <div>
-                  <div className="flex items-center gap-3 mb-1">
-                    <h3 className="font-bold text-lg">{report.device}</h3>
-                    <Badge className={`${gradeColors[report.grade] || ''} border-none text-xs font-bold`}>
-                      Grade {report.grade}
-                    </Badge>
-                    <Badge className={`${statusColors[report.status] || ''} border-none text-xs`}>
-                      {report.status}
-                    </Badge>
-                  </div>
-                  <div className="text-sm text-muted-foreground flex flex-wrap gap-4">
-                    <span>Report: <span className="text-primary font-medium">{report.id}</span></span>
-                    <span>S/N: {report.serialNo}</span>
-                    <span>Inspector: {report.inspector}</span>
-                    <span>Date: {report.date}</span>
-                  </div>
-                </div>
-                <Button variant="outline" size="sm" className="gap-1.5 shrink-0">
-                  <Eye className="w-3.5 h-3.5" /> View Full Report
+      {/* Average Pass Rate */}
+      {completed.length > 0 && (
+        <Card className="border-emerald-200 bg-emerald-50/30 shadow-sm">
+          <CardContent className="p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="flex-1">
+              <p className="font-bold text-sm text-emerald-900 mb-1">Average Inspection Pass Rate</p>
+              <p className="text-xs text-emerald-700 mb-2">{avgPass} / 50 checks passing on average across {completed.length} completed inspections</p>
+              <Progress value={(avgPass / 50) * 100} className="h-3 w-full max-w-sm" />
+            </div>
+            <div className="text-3xl font-black text-emerald-700">{Math.round((avgPass / 50) * 100)}%</div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Table */}
+      <Card className="shadow-sm border-border/60">
+        <CardHeader className="pb-4">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input placeholder="Search by device, inspector or ID..." className="pl-9 bg-muted/30" value={search} onChange={e => setSearch(e.target.value)} />
+            </div>
+            <div className="flex gap-2">
+              {["all", "Completed", "In Progress", "Pending"].map(s => (
+                <Button
+                  key={s}
+                  size="sm"
+                  variant={statusFilter === s ? "default" : "outline"}
+                  className="rounded-xl text-xs h-9"
+                  onClick={() => setStatusFilter(s)}
+                >
+                  {s === "all" ? "All" : s}
                 </Button>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-                {Object.entries(report.checks).map(([check, passed]) => (
-                  <div
-                    key={check}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm ${
-                      passed ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"
-                    }`}
+              ))}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          {isLoading ? (
+            <div className="p-6 space-y-3">{[1,2,3].map(i => <div key={i} className="h-14 bg-muted rounded animate-pulse" />)}</div>
+          ) : (
+            <div>
+              {filtered.map(r => (
+                <div key={r.id} className="border-b border-border last:border-0">
+                  <button
+                    onClick={() => setExpanded(expanded === r.id ? null : r.id)}
+                    className="w-full text-left px-5 py-4 hover:bg-muted/20 transition-colors"
                   >
-                    {passed ? (
-                      <CheckCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                    ) : (
-                      <XCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                    )}
-                    <span className="capitalize font-medium text-xs">{check}</span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                    <div className="flex items-center gap-4 flex-wrap">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-semibold text-sm">{r.deviceName}</p>
+                          <Badge className={cn("border text-[11px]", GRADE_COLORS[r.grade])}>Grade {r.grade}</Badge>
+                          <Badge className={cn("border text-[11px]", STATUS_COLORS[r.status])}>{r.status}</Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {r.id} · {r.date} · Inspector: {r.inspector}
+                        </p>
+                      </div>
+                      {r.status === "Completed" && (
+                        <div className="flex items-center gap-4 text-xs shrink-0">
+                          <span className="flex items-center gap-1 text-emerald-600 font-semibold">
+                            <CheckCircle2 className="w-3 h-3" /> {r.passCount} Pass
+                          </span>
+                          {r.noteCount > 0 && (
+                            <span className="flex items-center gap-1 text-amber-600 font-semibold">
+                              <AlertCircle className="w-3 h-3" /> {r.noteCount} Notes
+                            </span>
+                          )}
+                          <span className="text-muted-foreground">Battery: <strong>{r.batteryHealth}%</strong></span>
+                        </div>
+                      )}
+                      <ChevronDown className={cn("w-4 h-4 text-muted-foreground shrink-0 transition-transform", expanded === r.id && "rotate-180")} />
+                    </div>
+                  </button>
+                  {expanded === r.id && (
+                    <div className="bg-muted/20 border-t border-border px-6 py-4 space-y-3">
+                      {r.status === "Completed" ? (
+                        <>
+                          <div className="grid sm:grid-cols-3 gap-4">
+                            {[
+                              { label: "Pass", value: r.passCount, color: "text-emerald-700 bg-emerald-50 border-emerald-200" },
+                              { label: "Notes", value: r.noteCount, color: "text-amber-700 bg-amber-50 border-amber-200" },
+                              { label: "Fail", value: r.failCount, color: "text-red-700 bg-red-50 border-red-200" },
+                            ].map(s => (
+                              <div key={s.label} className={cn("rounded-xl border p-4 text-center", s.color)}>
+                                <p className="text-3xl font-black">{s.value}</p>
+                                <p className="text-xs font-semibold mt-1">{s.label}</p>
+                              </div>
+                            ))}
+                          </div>
+                          <div>
+                            <p className="text-xs font-semibold text-muted-foreground mb-1.5">Pass Rate</p>
+                            <Progress value={(r.passCount / 50) * 100} className="h-2" />
+                            <p className="text-xs text-muted-foreground mt-1">{r.passCount}/50 checks passed ({Math.round((r.passCount / 50) * 100)}%)</p>
+                          </div>
+                          <div className="bg-white rounded-xl border border-slate-200 p-4">
+                            <p className="text-xs font-semibold mb-1">Inspector Notes</p>
+                            <p className="text-sm text-muted-foreground">{r.notes}</p>
+                          </div>
+                        </>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">{r.notes}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+              {filtered.length === 0 && <div className="text-center py-12 text-muted-foreground text-sm">No inspection reports found.</div>}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -20,8 +20,8 @@ const navGroups = [
     items: [
       { to: "/admin/products", label: "Products", icon: Package },
       { to: "/admin/inventory", label: "Inventory", icon: Warehouse },
-      { to: "/admin/used-phones", label: "Used Phones", icon: Smartphone },
-      { to: "/admin/inspection-reports", label: "Inspections", icon: ClipboardList },
+      { to: "/admin/used-phones", label: "Used Phone Intake", icon: Smartphone },
+      { to: "/admin/inspection-reports", label: "Inspection Reports", icon: ClipboardList },
     ],
   },
   {
