@@ -10,6 +10,7 @@ import { Home } from "@/pages/public/Home";
 import { Products } from "@/pages/public/Products";
 import { ProductDetail } from "@/pages/public/ProductDetail";
 import { UsedPhones } from "@/pages/public/UsedPhones";
+import { UsedPhoneDetail } from "@/pages/public/UsedPhoneDetail";
 import { Cart } from "@/pages/public/Cart";
 import { Checkout } from "@/pages/public/Checkout";
 import { TradeIn } from "@/pages/public/TradeIn";
@@ -51,7 +52,7 @@ function App() {
             <Route element={<PublicLayout><Products /></PublicLayout>} path="/products" />
             <Route element={<PublicLayout><ProductDetail /></PublicLayout>} path="/products/:id" />
             <Route element={<PublicLayout><UsedPhones /></PublicLayout>} path="/used-phones" />
-            <Route element={<PublicLayout><ProductDetail /></PublicLayout>} path="/used-phone/:id" />
+            <Route element={<PublicLayout><UsedPhoneDetail /></PublicLayout>} path="/used-phone/:id" />
             <Route element={<PublicLayout><TradeIn /></PublicLayout>} path="/trade-in" />
             <Route element={<PublicLayout><Wholesale /></PublicLayout>} path="/wholesale" />
             <Route element={<PublicLayout><Cart /></PublicLayout>} path="/cart" />
